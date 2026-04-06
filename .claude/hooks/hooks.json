@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "pre_tool_use": [
+      {
+        "type": "command",
+        "command": "cat docs/progress/current-sprint.md 2>/dev/null | head -20 || echo 'No active sprint - run /harness-init first'",
+        "matcher": "*",
+        "block_on_failure": false,
+        "timeout_seconds": 5
+      }
+    ],
+    "post_tool_use": [
+      {
+        "type": "command",
+        "command": "echo \"[$(date -u +%Y-%m-%dT%H:%M:%SZ)] tool=$TOOL_NAME\" >> docs/progress/session-bridge.md 2>/dev/null || true",
+        "matcher": "*",
+        "block_on_failure": false,
+        "timeout_seconds": 3
+      },
+      {
+        "type": "command",
+        "command": "if [ \"$TOOL_NAME\" = \"Agent\" ]; then echo \"[$(date -u +%Y-%m-%dT%H:%M:%SZ)] parallel_agent_invoked\" >> docs/progress/parallel-tasks.md 2>/dev/null || true; fi",
+        "matcher": "Agent",
+        "block_on_failure": false,
+        "timeout_seconds": 3
+      }
+    ]
+  }
+}
